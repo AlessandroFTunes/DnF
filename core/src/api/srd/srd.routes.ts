@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import type { Env } from './index';
+import type { Env } from '../context';
 
 /**
  * Repassa `/srd/*` para a 5e-FastAPI. O service token do Cloudflare Access fica só aqui, no servidor

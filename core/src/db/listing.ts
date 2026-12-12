@@ -1,7 +1,7 @@
 import { and, asc, desc, ilike, sql, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import { Db } from '../db';
-import type { Common } from '../common';
+import { Db } from './index';
+import type { Common } from '@dnf/domain/common';
 
 /**
  * Listagem paginada de uma tabela. `columns` diz o que cada chave de ordenação ordena (também é a allowlist; `-chave`

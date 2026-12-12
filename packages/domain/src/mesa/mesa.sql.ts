@@ -1,5 +1,6 @@
 import { index, pgTable, text } from 'drizzle-orm/pg-core';
-import { created, id, updated, type Edition } from '../db/columns';
+import type { DiferenteKey } from '../common';
+import { created, id, updated } from '../db/columns';
 import { characters } from '../character/character.sql';
 import { users } from '../user/user.sql';
 
@@ -12,7 +13,7 @@ export const mesas = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text().notNull(),
     description: text().notNull().default(''),
-    edition: text().$type<Edition>().notNull(),
+    edition: text().$type<DiferenteKey.Edition>().notNull(),
     inviteCode: text().notNull().unique(),
     /** Caminho da capa no NAS ("<mesa>/imagens/<arquivo>"). */
     cover: text(),

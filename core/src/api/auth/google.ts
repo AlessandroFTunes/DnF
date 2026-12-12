@@ -1,7 +1,7 @@
 import { verifyWithJwks } from 'hono/jwt';
 import type { HonoJsonWebKey } from 'hono/utils/jwt/jws';
-import { HttpError } from './errors';
-import type { Env } from './index';
+import { HttpError } from '../errors';
+import type { Env } from '../context';
 
 /**
  * Login com Google: confere o ID token que o app ou o DM-Control recebeu do Google.

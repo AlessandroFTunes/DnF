@@ -43,8 +43,9 @@
   // O Expo lê este plugin pelo app.json (não há import no código).
   "ignoreDependencies": ["expo-system-ui"],
   "boundaries": {
-    // Camadas do DnF (ver o CLAUDE.md): o core guarda regra e banco e não importa nada dos outros; o sdk
-    // depende só do core; o app e o DM-Control são ambientes externos que consomem os três.
+    // Camadas do DnF (ver o CLAUDE.md): o domain (schemas Zod, regras puras e tabelas) não importa nada; o core
+    // (clientes, repositories e API) depende só do domain; o sdk, do core e do domain; o app e o DM-Control são
+    // ambientes externos que consomem todos.
     "zones": [
       { "name": "routes", "patterns": ["apps/mobile/src/routes/**"] },
       // Uma feature pode importar de outra (ex.: `../../srd/functions`).
@@ -54,19 +55,21 @@
         "patterns": ["apps/mobile/src/lib/components/**", "apps/mobile/src/lib/*.{ts,tsx}"],
       },
       { "name": "dm-control", "patterns": ["apps/web/DM-Control/src/**"] },
+      { "name": "domain", "root": "packages/domain/", "patterns": ["src/**"] },
       { "name": "core", "root": "core/", "patterns": ["src/**"] },
       { "name": "sdk", "root": "packages/sdk/", "patterns": ["src/**"] },
       { "name": "ui-react-native", "root": "packages/ui/react-native/", "patterns": ["src/**"] },
       { "name": "ui-svelte", "root": "packages/ui/svelte/", "patterns": ["src/**"] },
     ],
     "rules": [
-      { "from": "routes", "allow": ["features", "shared", "core", "sdk", "ui-react-native"] },
-      { "from": "features", "allow": ["features", "shared", "core", "sdk", "ui-react-native"] },
+      { "from": "routes", "allow": ["features", "shared", "domain", "core", "sdk", "ui-react-native"] },
+      { "from": "features", "allow": ["features", "shared", "domain", "core", "sdk", "ui-react-native"] },
       // `lib/narration.ts` junta o cache de falas e as preferências, que moram em features.
-      { "from": "shared", "allow": ["features", "core", "sdk", "ui-react-native"] },
-      { "from": "dm-control", "allow": ["core", "sdk", "ui-svelte"] },
-      { "from": "sdk", "allow": ["core"] },
-      { "from": "core", "allow": [] },
+      { "from": "shared", "allow": ["features", "domain", "core", "sdk", "ui-react-native"] },
+      { "from": "dm-control", "allow": ["domain", "core", "sdk", "ui-svelte"] },
+      { "from": "sdk", "allow": ["domain", "core"] },
+      { "from": "core", "allow": ["domain"] },
+      { "from": "domain", "allow": [] },
       { "from": "ui-react-native", "allow": [] },
       { "from": "ui-svelte", "allow": [] },
     ],

@@ -1,6 +1,3 @@
-import { eq } from 'drizzle-orm';
-import { Db } from '../db';
-
 /**
  * Avisos em tempo real da mesa (quem entra, sai ou muda o PV). Um processo só: cada mudança chama `publish` e
  * quem está com `GET /mesas/:id/events` aberto recebe o aviso e busca de novo o que precisa.
@@ -20,11 +17,3 @@ export function subscribe(mesaID: string, listener: () => void): () => void {
 export function publish(mesaID: string) {
   listeners.get(mesaID)?.forEach((listener) => listener());
 }
-
-/** Mesas em que o personagem está sentado. */
-export async function mesasOfCharacter(characterID: string): Promise<string[]> {
-  const { mesaMembers } = Db.tables;
-  const rows = await Db.use().select({ mesaId: mesaMembers.mesaId }).from(mesaMembers).where(eq(mesaMembers.characterId, characterID));
-  return rows.map((row) => row.mesaId);
-}
-

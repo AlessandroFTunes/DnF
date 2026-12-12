@@ -2,10 +2,9 @@ import { Buffer } from 'node:buffer';
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { sign, verify } from 'hono/jwt';
-import { eq } from 'drizzle-orm';
-import { Db } from '../db';
-import { HttpError } from './errors';
-import type { AppEnv, Env } from './index';
+import { UserRepository } from '../../user/user.repository';
+import type { AppEnv, Env } from '../context';
+import { HttpError } from '../errors';
 
 /**
  * Login por token (JWT HS256 assinado com `AUTH_SECRET`). O token vai em `Authorization: Bearer …` (app) ou no
@@ -33,8 +32,7 @@ export const issueTicket = (env: Env, id: string) =>
 async function userOf(env: Env, token: string, purpose?: 'events'): Promise<{ id: string } | null> {
   const payload = await verify(token, authSecret(env), 'HS256').catch(() => null);
   if (!payload || typeof payload.id !== 'string' || payload.purpose !== purpose) return null;
-  const [user] = await Db.use().select({ id: Db.tables.users.id }).from(Db.tables.users).where(eq(Db.tables.users.id, payload.id)).limit(1);
-  return user ?? null;
+  return (await UserRepository.exists(payload.id)) ? { id: payload.id } : null;
 }
 
 /** Sessão no cookie (web) e `token` de mentira para o cliente saber quando vence (o servidor o ignora). */
@@ -52,8 +50,9 @@ export function endSession(c: Context) {
 }
 
 /** Põe o usuário em `c.get('user')`; sem login válido, 401. */
-export function requireLogin(env: Env): MiddlewareHandler<AppEnv> {
+export function requireLogin(): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
+    const env = c.get('env');
     const ticket = c.req.query('ticket');
     const header = (c.req.header('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
     const token = getCookie(c, COOKIE) ?? header;

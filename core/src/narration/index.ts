@@ -1,19 +1,14 @@
+import type { NarrationDomain } from '@dnf/domain/narration';
 import { Http } from '../http';
 
 /**
  * Narração (texto → fala). O app só conhece o port `Narration.Port`; cada provedor é um adapter. O provedor de
- * verdade (ElevenLabs, Piper…) roda no servidor, que guarda as chaves: `core/src/api/tts.ts` tenta os
+ * verdade (ElevenLabs, Piper…) roda no servidor, que guarda as chaves: `core/src/api/narration` tenta os
  * provedores de `TTS_PROVIDERS` em ordem. Trocar ou adicionar provedor não muda nada aqui nem no app.
  */
 export namespace Narration {
   /** Fala gerada: áudio em base64, início de cada letra do texto (s) e duração (s). */
-  export interface Result {
-    audio: string;
-    /** Formato do áudio; sem o campo, mp3 (respostas e cache de antes do Piper). */
-    format?: 'mp3' | 'wav';
-    starts: number[];
-    duration: number;
-  }
+  export type Result = NarrationDomain.Result;
 
   /** Port: um comando só, "criar voz". Gera a fala de `text` na voz padrão, ou `null` se não há narração. */
   export interface Port {

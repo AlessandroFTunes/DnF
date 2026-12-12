@@ -1,9 +1,10 @@
 import { boolean, index, integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core';
-import { created, id, updated, type Edition } from '../db/columns';
+import type { DiferenteKey } from '../common';
+import { created, id, updated } from '../db/columns';
 import { users } from '../user/user.sql';
-import type { Character } from './character';
+import type { CharacterDomain } from './character.domain';
 
-type Info = Character.Info;
+type Info = CharacterDomain.Info;
 
 export const characters = pgTable(
   'characters',
@@ -13,7 +14,7 @@ export const characters = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text().notNull(),
-    edition: text().$type<Edition>().notNull(),
+    edition: text().$type<DiferenteKey.Edition>().notNull(),
     level: integer().notNull().default(1),
     classes: jsonb().$type<Info['classes']>().notNull().default([]),
     speciesKey: text(),

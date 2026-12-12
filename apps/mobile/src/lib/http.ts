@@ -13,7 +13,7 @@ const url = process.env.EXPO_PUBLIC_API_URL ?? `http://${devHost}:3000`;
 
 /**
  * Web servida na mesma origem da API (o Traefik repassa a API para o mesmo domínio): o token fica num cookie httpOnly,
- * que o JavaScript não lê (`core/src/api/auth.ts`). O app só guarda um token "de mentira", sem assinatura.
+ * que o JavaScript não lê (`core/src/api/auth/session.ts`). O app só guarda um token "de mentira", sem assinatura.
  * Fora disso (celular, ou web em desenvolvimento noutra porta) nada muda: o token real vai no Authorization.
  */
 const cookieSession =

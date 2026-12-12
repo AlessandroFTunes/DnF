@@ -1,13 +1,7 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
-import { characters } from '../character/character.sql';
-import { gridScenes, grids } from '../grid/grid.sql';
-import { mesaMembers, mesas } from '../mesa/mesa.sql';
-import { ttsCache } from '../narration/narration.sql';
-import { users } from '../user/user.sql';
-
-const schema = { users, characters, mesas, mesaMembers, grids, gridScenes, ttsCache };
+import { tables as schema } from '@dnf/domain/db';
 
 function open(url: string) {
   const sql = postgres(url, { onnotice: () => {} });
@@ -18,8 +12,9 @@ let current: ReturnType<typeof open> | undefined;
 
 /**
  * Banco de dados (Postgres + Drizzle), uma conexão só por processo. Só o servidor importa: o app nunca fala com o
- * banco, só com a API (`core/src/api`). Cada tabela fica ao lado do módulo dela, num `<módulo>.sql.ts`
- * (`mesa/mesa.sql.ts`, `user/user.sql.ts`…); as migrations ficam em `core/drizzle/` (`bun run db:generate`).
+ * banco, só com a API (`core/src/api`). As tabelas ficam no `@dnf/domain`, ao lado do domínio de cada módulo
+ * (`packages/domain/src/<módulo>/<módulo>.sql.ts`); as consultas, nos repositories (`core/src/<módulo>/<módulo>.repository.ts`);
+ * as migrations, em `core/drizzle/` (`bun run db:generate`).
  */
 export namespace Db {
   export const tables = schema;

@@ -33,10 +33,10 @@ que o cliente diz: ela mesma confere o token com as chaves públicas do Google.
 
 | Arquivo | O quê |
 |---|---|
-| `core/src/api/google.ts` | Confere o ID token: assinatura RS256 com as chaves do Google (guardadas por 1 h, busca de novo se aparecer chave nova), `iss`, `exp`, `aud` (um dos `GOOGLE_CLIENT_IDS`) e `email_verified` |
-| `core/src/api/users.ts` | `POST /auth/google`: acha, liga ou cria a conta. `/auth/email-exists` passa a dizer `google: true` quando a conta só entra pelo Google |
+| `core/src/api/auth/google.ts` | Confere o ID token: assinatura RS256 com as chaves do Google (guardadas por 1 h, busca de novo se aparecer chave nova), `iss`, `exp`, `aud` (um dos `GOOGLE_CLIENT_IDS`) e `email_verified` |
+| `core/src/api/auth/auth.controller.ts` | `POST /auth/google`: acha, liga ou cria a conta. `/auth/email-exists` passa a dizer `google: true` quando a conta só entra pelo Google |
 | `core/src/user/index.ts` | `User.GoogleLogin` e `User.loginWithGoogle({ idToken })`, para o app e o DM-Control |
-| `core/src/user/user.sql.ts` + `core/drizzle/0001_*.sql` | Coluna `google_id` (única) |
+| `packages/domain/src/user/user.sql.ts` + `core/drizzle/0001_*.sql` | Coluna `google_id` (única) |
 | `apps/web/DM-Control/src/lib/features/login/google.server.ts` | Fluxo OAuth no servidor do DM-Control (código + PKCE + `state` + `nonce`) |
 | `apps/web/DM-Control/src/routes/login/google/…/+server.ts` | `/login/google` (vai para o Google) e `/login/google/callback` (volta do Google) |
 
@@ -45,7 +45,7 @@ que o cliente diz: ela mesma confere o token com as chaves públicas do Google.
 ## 2. O que faz uma boa autenticação com Google (e o que o DnF já faz)
 
 1. **Confira o ID token no servidor, sempre.** Assinatura com as chaves públicas do Google (JWKS), `iss`
-   (`accounts.google.com`), `exp` e `aud`. ✅ `core/src/api/google.ts`
+   (`accounts.google.com`), `exp` e `aud`. ✅ `core/src/api/auth/google.ts`
 2. **Confira o `aud`.** Sem isso, um token que o Google emitiu para *outro* app serviria para entrar no seu. Só os
    client IDs do DnF (`GOOGLE_CLIENT_IDS`) são aceitos. ✅
 3. **Identifique a pessoa pelo `sub`, não pelo email.** O email de uma conta Google pode mudar; o `sub` nunca muda. ✅

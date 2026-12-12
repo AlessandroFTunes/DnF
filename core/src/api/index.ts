@@ -1,22 +1,27 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { ZodError } from 'zod';
-import { authSecret, requireLogin } from './auth';
-import { characterRoutes } from './characters';
+import { authRoutes, sessionRoutes } from './auth/auth.routes';
+import { authSecret, requireLogin } from './auth/session';
+import { characterRoutes } from './character/character.routes';
+import type { AppEnv, Env } from './context';
 import { fieldsOf, HttpError } from './errors';
-import { gridRoutes } from './grids';
-import { mesaRoutes } from './mesas';
-import { nasRoutes } from './nas';
-import { srdRoutes } from './srd';
-import { ttsRoutes } from './tts';
-import { authRoutes, fileRoutes, sessionRoutes } from './users';
+import { gridRoutes } from './grid/grid.routes';
+import { mesaRoutes } from './mesa/mesa.routes';
+import { narrationRoutes } from './narration/narration.routes';
+import { storageRoutes } from './storage/storage.routes';
+import { srdRoutes } from './srd/srd.routes';
+import { fileRoutes, userRoutes } from './user/user.routes';
 
-export type Env = Record<string, string | undefined>;
-export type AppEnv = { Variables: { user: { id: string } } };
+export type { AppEnv, Env } from './context';
 
 /**
- * A API do DnF (Hono): as rotas HTTP que o app e o DM-Control chamam. Fica toda no core, junto com as regras
- * e o banco (`Db`); o app só conhece a URL. Só o servidor importa este módulo (`core/server.ts`).
+ * A API do DnF (Hono): as rotas HTTP que o app e o DM-Control chamam. Só o servidor importa este módulo
+ * (`core/server.ts`). Cada módulo tem três camadas:
+ * - domain (`@dnf/domain/<módulo>`): schemas Zod, regras puras e a tabela Drizzle;
+ * - repository (`core/src/<módulo>/<módulo>.repository.ts`): só as consultas ao banco;
+ * - controller + routes (`core/src/api/<módulo>/`): lê a requisição, valida com o domain, decide quem pode o quê e
+ *   chama o repository.
  * Abertas: `/health`, `/auth/{email-exists,signup,login,google,logout}` e `/files/avatars/*`. O resto exige login.
  * Chame `Db.use(url)` antes de `Api.create`.
  */
@@ -41,19 +46,24 @@ export namespace Api {
         }),
       );
     }
+    app.use('*', async (c, next) => {
+      c.set('env', env);
+      await next();
+    });
 
     app.get('/health', (c) => c.json({ ok: true }));
-    app.route('/auth', authRoutes(env));
-    app.route('/files', fileRoutes(env));
+    app.route('/auth', authRoutes);
+    app.route('/files', fileRoutes);
 
-    app.use('*', requireLogin(env));
-    app.route('/', sessionRoutes(env));
+    app.use('*', requireLogin());
+    app.route('/auth', sessionRoutes);
+    app.route('/users', userRoutes);
     app.route('/srd', srdRoutes(env));
-    app.route('/', ttsRoutes(env));
-    app.route('/nas', nasRoutes());
-    app.route('/characters', characterRoutes());
-    app.route('/mesas', mesaRoutes());
-    app.route('/', gridRoutes());
+    app.route('/', narrationRoutes);
+    app.route('/nas', storageRoutes);
+    app.route('/characters', characterRoutes);
+    app.route('/mesas', mesaRoutes);
+    app.route('/', gridRoutes);
 
     app.onError((error, c) => {
       if (error instanceof HttpError) return c.json({ message: error.message, fields: error.fields }, error.status);

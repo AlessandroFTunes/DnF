@@ -83,6 +83,7 @@
       "name": "@dnf/core",
       "version": "0.0.0",
       "dependencies": {
+        "@dnf/domain": "workspace:*",
         "@techstark/opencv-js": "^5.0.0-release.1",
         "drizzle-orm": "^0.45.4",
         "hono": "^4.13.18",
@@ -95,6 +96,17 @@
         "@dnf/tsconfig": "workspace:*",
         "@types/bun": "^1.4.4",
         "drizzle-kit": "^0.31.11",
+      },
+    },
+    "packages/domain": {
+      "name": "@dnf/domain",
+      "version": "0.0.0",
+      "dependencies": {
+        "drizzle-orm": "^0.45.4",
+        "zod": "^4.6.5",
+      },
+      "devDependencies": {
+        "@dnf/tsconfig": "workspace:*",
       },
     },
     "packages/sdk": {
@@ -290,6 +302,8 @@
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
 
     "@dnf/core": ["@dnf/core@workspace:core"],
+
+    "@dnf/domain": ["@dnf/domain@workspace:packages/domain"],
 
     "@dnf/mobile": ["@dnf/mobile@workspace:apps/mobile"],
 

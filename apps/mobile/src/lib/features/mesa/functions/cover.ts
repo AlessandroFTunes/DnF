@@ -7,7 +7,7 @@ export type CoverSource = { uri: string; headers: Record<string, string> };
 
 /**
  * Capa da mesa (colocada pelo mestre no DM-Control), ou `undefined` se a mesa não tem. Quem entrega o arquivo é a rota
- * `/nas/<caminho>` da API (`core/src/api/nas.ts`), que só atende quem pode ver a mesa: por isso o token
+ * `/nas/<caminho>` da API (`core/src/api/storage`), que só atende quem pode ver a mesa: por isso o token
  * vai no Authorization. O `?v=` renova a imagem quando o mestre troca a capa por outra com o mesmo nome.
  */
 export function mesaCover(mesa: Pick<Mesa.Info, 'cover' | 'timeUpdated'>): CoverSource | undefined {

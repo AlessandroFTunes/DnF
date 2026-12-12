@@ -40,11 +40,11 @@ const srd = createSrdCatalog(client); // consultas do app: srd.classes('2024'), 
 ```
 
 A API fica atrás do Cloudflare Access. O token não vai no app: ele chama `/srd/*` na API do DnF
-(`core/src/api/srd.ts`), que exige login e repassa com `DND_API_ACCESS_ID`/`DND_API_ACCESS_SECRET` (variáveis
+(`core/src/api/srd/srd.routes.ts`), que exige login e repassa com `DND_API_ACCESS_ID`/`DND_API_ACCESS_SECRET` (variáveis
 do servidor). `DND_API_URL` troca a instância que a API usa (ex.: a 5e-FastAPI local do perfil `dnd` do `compose.yaml`).
 
 Ao subir de nível, a celebração narra o que o personagem ganhou ("Novo nível alcançado: você adquiriu…") com a
-ElevenLabs. O app chama `/tts?text=…` na API (`core/src/api/tts.ts`), que exige login e gera o mp3 com
+ElevenLabs. O app chama `/tts?text=…` na API (`core/src/api/narration`), que exige login e gera o mp3 com
 `ELEVENLABS_API_KEY` (variável do servidor; a voz e o modelo ficam fixos no adapter). A voz fala no tom do "Grande Sábio", e cada ganho aparece na tela quando é dito: a animação espera a fala ficar pronta. Os efeitos
 de fundo (ambientação da caverna e os golpes do dado) ficam em `apps/mobile/assets/sounds`, gerados uma vez pela
 ElevenLabs com `bun run sounds` (prompts em `apps/mobile/scripts/sounds.ts`). Sem a chave, só a voz falta.

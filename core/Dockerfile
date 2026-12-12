@@ -9,12 +9,15 @@ COPY package.json bun.lock ./
 COPY core/package.json core/
 COPY apps/mobile/package.json apps/mobile/
 COPY apps/web/DM-Control/package.json apps/web/DM-Control/
+COPY packages/domain/package.json packages/domain/
 COPY packages/sdk/package.json packages/sdk/
 COPY packages/tsconfig/package.json packages/tsconfig/
 COPY packages/ui/react-native/package.json packages/ui/react-native/
 COPY packages/ui/svelte/package.json packages/ui/svelte/
 RUN bun install --frozen-lockfile --production --filter @dnf/core
 
+# O domain (schemas Zod e tabelas Drizzle) fica fora do core, num pacote próprio.
+COPY packages/domain packages/domain
 COPY core core
 
 ENV NODE_ENV=production PORT=3000 FILES_DIR=/data/files NAS_DIR=/data/nas

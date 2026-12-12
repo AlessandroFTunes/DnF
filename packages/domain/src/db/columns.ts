@@ -11,4 +11,3 @@ export const updated = () =>
     .defaultNow()
     .notNull()
     .$onUpdate(() => new Date());
-export type Edition = '2014' | '2024';

@@ -7,6 +7,11 @@ módulos de `core/src/<módulo>/index.ts` (um namespace, como `User`, `Cache`, `
 (interface) e **adapters** trocáveis. O app só implementa os ports da plataforma (disco, Keychain, player) e
 liga as peças. O core não importa o `@dnf/sdk` (o sdk depende do core).
 
+O backend segue três camadas por módulo (como no T-ask): **domain** (`packages/domain`, fora do core: schemas Zod,
+regras puras e a tabela Drizzle), **repository** (`core/src/<módulo>/<módulo>.repository.ts`: só consultas) e
+**controller** (`core/src/api/<módulo>/<módulo>.controller.ts` + `<módulo>.routes.ts`: HTTP e quem pode o quê).
+O domain não importa nada do projeto; o core depende dele.
+
 ### Estrutura do app (`apps/mobile/src`)
 
 ```
@@ -48,16 +53,18 @@ testado em `core/src/api`.
 
 | Onde | O quê |
 |---|---|
-| `core/src/db` + `core/src/<módulo>/<módulo>.sql.ts` | `Db`: junta as tabelas Drizzle e guarda a conexão única do processo (`Db.use(url?)` abre na primeira chamada e reaproveita nas outras; `Db.migrateUp()`, `Db.close()`). Cada tabela fica ao lado do módulo (`user/user.sql.ts`, `character/character.sql.ts`, `mesa/mesa.sql.ts` com `mesas` e `mesa_members`, `grid/grid.sql.ts`, `narration/narration.sql.ts`); colunas comuns em `db/columns.ts`. Tabela nova: crie o `<módulo>.sql.ts` e registre em `db/index.ts` (colunas em snake_case, ids em texto). Migrations geradas em `core/drizzle/` (`bun run db:generate` na pasta `core`; rodam sozinhas ao subir a API) |
+| `packages/domain` (`@dnf/domain/<módulo>`) | O **domain**, fora do core: por módulo, `<módulo>.domain.ts` (namespace `UserDomain`, `CharacterDomain`, `MesaDomain`, `GridDomain`, `NarrationDomain`: schemas Zod, regras puras como `merge`, `levelOf`, `newInviteCode` e `fromRow`, que converte a linha do banco no `Info`) e `<módulo>.sql.ts` (a tabela Drizzle: `users`, `characters`, `mesas` + `mesa_members`, `grids` + `grid_scenes`, `tts_cache`). O `index.ts` de cada módulo exporta só o domain (o app o importa sem levar o Drizzle); as tabelas saem juntas por `@dnf/domain/db` (`tables`), que só o servidor importa. Colunas comuns em `db/columns.ts`; `Common` e `DiferenteKey` em `common`. Tabela nova: crie o `<módulo>.sql.ts` e registre em `db/index.ts` (colunas em snake_case, ids em texto) |
+| `core/src/db` | `Db`: guarda a conexão única do processo com as tabelas do domain (`Db.use(url?)` abre na primeira chamada e reaproveita nas outras; `Db.tables`, `Db.migrateUp()`, `Db.close()`). `db/listing.ts`: `listing(spec, input)`, a listagem paginada. Migrations em `core/drizzle/` (`bun run db:generate` na pasta `core` lê `packages/domain/src/**/*.sql.ts`; rodam sozinhas ao subir a API) |
+| `core/src/<módulo>/<módulo>.repository.ts` | O **repository**: só consultas Drizzle (`UserRepository.byEmail`, `CharacterRepository.visibleTo`, `MesaRepository.members`, `GridRepository.saveScene`, `NarrationRepository.cached`…). Nada de regra de acesso nem de HTTP; só o servidor importa |
 | `core/src/http` | `Http`: o cliente da API, sem Node (o app usa). `Http.init({ url, auth, cookie? })`, `Http.client().request(caminho, { método, query, body })`, `Http.ApiError` (`status`, `fields`; status 0 = sem rede), `Http.AuthStore` (guarda só o token no Keychain; o perfil fica em memória). `Http.scope(client, fn)`: no servidor do DM-Control cada requisição tem o login dela, e `Http.client()` devolve o dela |
-| `core/src/<módulo>/index.ts` | Os schemas (Zod) e as chamadas do app (`Character.create`, `Mesa.join`, `Mesa.watch`…). Cada função valida e chama a API; nada de regra aqui que dependa do banco. Regras puras usadas dos dois lados ficam aqui (`Character.merge`) |
-| `core/src/api` | `Api.create({ env })` (Hono). `auth.ts` (login por JWT), `users.ts` (cadastro, login, perfil, avatar), `characters.ts`, `mesas.ts` (inclui o SSE `/mesas/:id/events`), `grids.ts`, `nas.ts`, `srd.ts` (proxy da 5e-FastAPI, cache de 1 dia em memória), `tts.ts` (provedores de voz, falas na tabela `tts_cache`), `realtime.ts`, `page.ts`. Tudo exige login, menos `/health`, `/auth/{signup,login,google,logout,email-exists}` e `/files/avatars/*`. Quem não tem direito recebe 404 (igual a "não existe") |
+| `core/src/<módulo>/index.ts` | As chamadas do app (`Character.create`, `Mesa.join`, `Mesa.watch`…), que reexportam os schemas do domain (`Character.Info = CharacterDomain.Info`). Cada função valida e chama a API; nada de regra aqui que dependa do banco |
+| `core/src/api` | `Api.create({ env })` (Hono). Um **controller** por módulo, em `api/<módulo>/`: `<módulo>.controller.ts` (namespace `XController`, um handler por rota: lê a requisição, valida com o domain, decide quem pode o quê e chama o repository) e `<módulo>.routes.ts` (liga caminho e handler). Módulos: `auth` (login por JWT em `session.ts`, Google em `google.ts`, cadastro e login), `user` (perfil, avatar e `/files/avatars/*`), `character`, `mesa` (inclui o SSE `/mesas/:id/events` e `MesaController.access`, o papel de quem pergunta), `grid`, `narration` (provedores de voz em `providers.ts`, falas na tabela `tts_cache`), `storage` (`/nas/*`), `srd` (proxy da 5e-FastAPI, cache de 1 dia em memória). `context.ts`: `AppEnv` (`c.get('env')`, `c.get('user')`) e `param(c, nome)`; `realtime.ts`: avisos das mesas. Tudo exige login, menos `/health`, `/auth/{signup,login,google,logout,email-exists}` e `/files/avatars/*`. Quem não tem direito recebe 404 (igual a "não existe") |
 | `core/server.ts` | Entrada (`bun run api`). Variáveis: `DATABASE_URL` e `AUTH_SECRET` (32+ caracteres) obrigatórias; `FILES_DIR` (avatares), `NAS_DIR`, `CORS_ORIGINS`, `DND_API_*`, `ELEVENLABS_API_KEY`, `TTS_PROVIDERS`, `PIPER_URL` |
 | `core/tests/` | `api.test.ts` (todas as rotas e regras de acesso, com a 5e-FastAPI falsa) e `client.test.ts` (os módulos do core falando com a API de verdade). Precisam de `DATABASE_URL` (`docker compose up -d postgres`); sem ela são pulados |
 | `core/scripts/migrate-from-pocketbase.ts` | Migração única: copia users (com o hash bcrypt, que continua valendo no login), characters, mesas, mesa_members, grids e grid_scenes do `pb_data/data.db` para o Postgres, mantendo os ids, e os avatares do `pb_data/storage` para `FILES_DIR`. `--replace` apaga e copia de novo; sem ele, recusa se o Postgres já tem usuários |
 
 Login: `POST /auth/login` e `/auth/signup` devolvem `{ token, user }` (JWT de 30 dias; `User.refresh()` renova ao abrir o app).
-Login com Google: `POST /auth/google { idToken }` (`core/src/api/google.ts` confere o ID token; conta ligada por `users.google_id`;
+Login com Google: `POST /auth/google { idToken }` (`core/src/api/auth/google.ts` confere o ID token; conta ligada por `users.google_id`;
 `GOOGLE_CLIENT_IDS` na API, `GOOGLE_CLIENT_ID`/`_SECRET` no DM-Control). Passo a passo e o que falta no app: `docs/login-com-google.md`.
 O token vai em `Authorization: Bearer` (app) ou, na web do mesmo domínio, num cookie httpOnly `dnf_session` que a API define
 (cabeçalho `X-DNF-Cookie: 1`; o cliente guarda só um token "de mentira" com o `exp`). O `EventSource` não manda cabeçalhos:
@@ -82,7 +89,7 @@ Abstração nova recebe 1 parâmetro (até 3, se fizer sentido) e faz uma coisa 
 Cada serviço externo expõe **um comando só**, com a configuração padrão fixa no adapter (sem parâmetros nem
 variáveis de ambiente para trocar voz, modelo ou ajustes; do ambiente vem só a chave). Ex.: a narração é
 `Narration.Port.createVoice(texto)` no core. No servidor, cada provedor é um adapter em
-`core/src/api/tts.ts` com `available()` e `createVoice(text)`. `TTS_PROVIDERS` (ex.:
+`core/src/api/narration/providers.ts` com `available()` e `createVoice(text)`. `TTS_PROVIDERS` (ex.:
 `elevenlabs`) define a ordem, e se um provedor cair o `/tts` tenta o próximo. Trocar a voz padrão:
 edite o adapter e aumente `Narration.CACHE_VERSION`.
 
@@ -91,7 +98,7 @@ Vozes do app (cada uma é uma rota e um adapter `Narration.createHttpAdapter(rot
 | Voz | Rota | Provedor | Configuração no servidor |
 |---|---|---|---|
 | Narrador (subida de nível) | `/tts` | `TTS_PROVIDERS` (padrão `elevenlabs`) | `ELEVENLABS_API_KEY` |
-| Grande Sábio | `/tts/sage` | `elevenlabs-sage` em `tts.ts` (mesma voz, mais entonação); se cair, `piper` (Piper do NAS, grátis) e os do narrador | `ELEVENLABS_API_KEY`, `PIPER_URL` |
+| Grande Sábio | `/tts/sage` | `elevenlabs-sage` em `providers.ts` (mesma voz, mais entonação); se cair, `piper` (Piper do NAS, grátis) e os do narrador | `ELEVENLABS_API_KEY`, `PIPER_URL` |
 
 O Piper fica de reserva: a voz dele é plana, sem entonação nem ritmo. O Piper do NAS (`rpg-piper`, voz `pt_BR-cadu-medium`) só fala o protocolo Wyoming via TCP, que a API não fala. A ponte `core/piper-http/server.py` (só biblioteca padrão do Python) recebe `GET /tts?text=...`, pede a
 fala ao Piper e devolve o formato do `/tts`. O Piper não informa o tempo de cada letra: a ponte estima pela
@@ -110,7 +117,7 @@ de leitura; `User.update`, `User.setAvatar` e `User.removeAvatar` a atualizam a 
 Fora de componentes, `currentPreferences()` diz se a narração e os sons estão ligados.
 
 A capa da mesa é colocada pelo mestre no DM-Control (pasta do NAS, caminho em `mesas.cover`). O app a lê por
-`/nas/<caminho>` da API (`core/src/api/nas.ts`, mesmas regras do DM-Control: mestre lê tudo da mesa, jogador só
+`/nas/<caminho>` da API (`core/src/api/storage`, mesmas regras do DM-Control: mestre lê tudo da mesa, jogador só
 `imagens/`), com o token no `Authorization` (`mesa/functions/cover.ts`, `mesaCover(mesa)`). Na API a pasta do NAS é `NAS_DIR`
 (no container, `/data/nas`, somente leitura; no NAS, `/srv/apps/dnf-api/nas`) e o Traefik encaminha `/nas/` do `dnf.developale.com`.
 O DM-Control (hoje só local) grava nela (`Nas.save`, mesmo `NAS_DIR` da API) e mostra as imagens pela rota `/nas/[...path]` dele, que repassa para a API com o login da pessoa. O arquivo de `mesas.cover` tem que existir em `nas/<mesaID>/imagens/`. O `/srd` devolve 502 (e não 401) quando a 5e-FastAPI recusa o token do servidor ou cai.
@@ -153,7 +160,7 @@ só chamam os hooks (`useClasses(edition)`, `useCharacter(id)`, `useMesas()`…)
 
 As regras de D&D (classes, espécies, antecedentes, talentos, magias, equipamento) vêm da
 [5e-FastAPI](https://github.com/AlessandroFTunes/5e-FastAPI), em `https://5e-fastapi.developale.com`, atrás do
-Cloudflare Access. O app não tem o token: chama `/srd/*` na API (`core/src/api/srd.ts`), que repassa
+Cloudflare Access. O app não tem o token: chama `/srd/*` na API (`core/src/api/srd/srd.routes.ts`), que repassa
 com o service token das variáveis `DND_API_ACCESS_ID`/`_SECRET` do servidor.
 O Postgres só guarda as escolhas do jogador (ids da API como texto; itens como `"arma:3"`).
 

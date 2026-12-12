@@ -18,6 +18,7 @@
     "drizzle-kit": "^0.31.11"
   },
   "dependencies": {
+    "@dnf/domain": "workspace:*",
     "@techstark/opencv-js": "^5.0.0-release.1",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.18",
