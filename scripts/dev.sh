@@ -6,7 +6,8 @@ set -eu
 cd "$(dirname "$0")/.."
 docker compose up -d --wait api
 
-(cd apps/web/DM-Control && API_URL=${API_URL:-http://127.0.0.1:3000} exec bun run dev) &
+# NAS_DIR: a mesma pasta que a API lê (compose: ./core/nas). Dentro do DM-Control o Vite barraria o /nas/.
+(cd apps/web/DM-Control && API_URL=${API_URL:-http://127.0.0.1:3000} NAS_DIR=${NAS_DIR:-../../../core/nas} exec bun run dev) &
 web=$!
 trap 'kill $web 2>/dev/null' EXIT INT TERM
 

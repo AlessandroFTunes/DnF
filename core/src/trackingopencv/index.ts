@@ -1,7 +1,7 @@
 import { Tracking } from '../tracking';
 
 /**
- * Adapter do `Tracking.Detector` com OpenCV.js (ArUco). Fica numa pasta própria, como o `gridpixi`, para o
+ * Adapter do `Tracking.Detector` com OpenCV.js (ArUco). Fica numa pasta própria para o
  * OpenCV (~13 MB) só entrar no bundle de quem importar `@dnf/core/trackingopencv`. O módulo é carregado
  * sob demanda em `create`, e só no cliente: o WASM não roda no SSR nem no React Native.
  */

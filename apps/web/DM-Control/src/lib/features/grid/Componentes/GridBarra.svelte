@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import type { Tool } from '@dnf/core/gridpixi';
+	import type { Tool } from '../../grid-pixi';
 	import AppWindow from '@lucide/svelte/icons/app-window';
 	import BrickWall from '@lucide/svelte/icons/brick-wall';
 	import Circle from '@lucide/svelte/icons/circle';

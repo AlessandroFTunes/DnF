@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { beforeNavigate } from '$app/navigation';
-	import type { GridPixi, Selection, Tool } from '@dnf/core/gridpixi';
+	import { GridPixiCanvas, type GridPixi, type Selection, type Tool } from '../../grid-pixi';
 	import type { Grid } from '@dnf/core/grid';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Maximize from '@lucide/svelte/icons/maximize';
@@ -10,7 +10,6 @@
 	import ZoomOut from '@lucide/svelte/icons/zoom-out';
 	import { salvarCena } from '../api.remote';
 	import GridBarra from './GridBarra.svelte';
-	import GridCanvas from './GridCanvas.svelte';
 	import GridPainel from './GridPainel.svelte';
 
 	let {
@@ -137,7 +136,7 @@
 			onestilo={aplicarEstilo}
 		/>
 		<div class="palco">
-			<GridCanvas
+			<GridPixiCanvas
 				image={grid.image}
 				scene={grid.scene}
 				role="gm"

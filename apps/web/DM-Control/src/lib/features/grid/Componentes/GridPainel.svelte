@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { GridPixi, Selection } from '@dnf/core/gridpixi';
+	import type { GridPixi, Selection } from '../../grid-pixi';
 	import type { Grid } from '@dnf/core/grid';
 	import Trash from '@lucide/svelte/icons/trash';
 

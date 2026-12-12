@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { grid as buscarGrid } from '../api.remote';
-	import GridCanvas from './GridCanvas.svelte';
+	import { GridPixiCanvas } from '../../grid-pixi';
 
 	let { id }: { id: string } = $props();
 
@@ -16,7 +16,7 @@
 		<p role="alert">{dados.current.failure}</p>
 	{:else}
 		<!-- A cena inicial vem do banco; depois o mestre manda cada alteração pelo canal. -->
-		<GridCanvas
+		<GridPixiCanvas
 			image={dados.current.image}
 			scene={dados.current.scene}
 			role="player"

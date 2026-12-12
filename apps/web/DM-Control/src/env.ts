@@ -11,6 +11,7 @@ export const variables = defineEnvVars({
 		schema: (value) => value || undefined
 	},
 	ORIGIN: {
-		description: 'The app origin (base URL), e.g. `http://localhost:5173`.'
+		description: 'The app origin (base URL), e.g. `http://localhost:5173`. Optional.',
+		schema: (value) => value || undefined
 	}
 });

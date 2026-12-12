@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	// Gerado pela skill `ilustracao` (.claude/skills/ilustracao/cenas/dado.ts).
+	import dado from '#lib/assets/criaturas/dado.svg?raw';
 </script>
 
 <div class="wrap">
 	<aside>
-		<span class="die" aria-hidden="true">🎲</span>
+		<span class="die">{@html dado}</span>
 		<div>
 			<strong>O mesmo login do app DnF.</strong>
 			<span>Entre com a conta dos seus jogadores e veja a mesa inteira num só lugar.</span>
@@ -32,7 +34,16 @@
 	}
 
 	.die {
-		font-size: 2.6rem;
+		--papel: #e9defc;
+		--tinta: #1d1244;
+		flex: none;
+		width: 3.6rem;
+	}
+
+	.die :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
 	}
 
 	div {
