@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true">
+<defs><pattern id="dado-ponto-15" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.2" cy="1.2" r="0.52" fill="#fff"/></pattern><pattern id="dado-ponto-30" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.2" cy="1.2" r="0.74" fill="#fff"/></pattern><pattern id="dado-ponto-45" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="1.2" cy="1.2" r="0.91" fill="#fff"/></pattern></defs>
+<mask id="dado-silhueta"><g stroke-linejoin="round" stroke-linecap="round">
+<path d="M73.2 151.3L90 144.2L109.6 140.5L130.4 140.5L150 144.2L166.8 151.3L179.3 158.5L191.4 168.1L197.8 179.5L197.8 191.4L191.4 202.8L179.3 212.5L162.5 219.5L142.8 223.2L122.1 223.2L102.4 219.5L85.7 212.5L73.2 205.3L61 195.6L54.7 184.2L54.7 172.3L61 160.9Z" fill="url(#dado-ponto-15)"/>
+<path d="M82.6 60L157.4 16.8L59.4 30.2Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 60L157.4 16.8L59.4 30.2Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L22 121.7L59.4 30.2Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 60L22 121.7L59.4 30.2Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 199.9L96.9 164.9L22 121.7Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 199.9L96.9 164.9L22 121.7Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 199.9L96.9 164.9L180.6 186.5Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 199.9L96.9 164.9L180.6 186.5Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M157.4 16.8L218 95L180.6 100.1Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M157.4 16.8L218 95L180.6 100.1Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M218 95L180.6 100.1L180.6 186.5Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M218 95L180.6 100.1L180.6 186.5Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L157.4 16.8L180.6 100.1Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 60L157.4 16.8L180.6 100.1Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L96.9 164.9L22 121.7Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 60L96.9 164.9L22 121.7Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M96.9 164.9L180.6 100.1L180.6 186.5Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M96.9 164.9L180.6 100.1L180.6 186.5Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L96.9 164.9L180.6 100.1Z" fill="#ffffff" stroke="#ffffff" stroke-width=".4"/>
+<path d="M82.6 60L96.9 164.9L180.6 100.1Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M108.4 102.3L117.7 102.3L117.7 109.7L108.4 109.7L108.4 117.1L117.7 117.1" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+<path d="M122.3 117.1L131.6 117.1L131.6 102.3L122.3 102.3L122.3 117.1" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+</g></mask>
+<mask id="dado-tinta"><g stroke-linejoin="round" stroke-linecap="round">
+<path d="M73.2 151.3L90 144.2L109.6 140.5L130.4 140.5L150 144.2L166.8 151.3L179.3 158.5L191.4 168.1L197.8 179.5L197.8 191.4L191.4 202.8L179.3 212.5L162.5 219.5L142.8 223.2L122.1 223.2L102.4 219.5L85.7 212.5L73.2 205.3L61 195.6L54.7 184.2L54.7 172.3L61 160.9Z" fill="url(#dado-ponto-15)"/>
+<path d="M82.6 60L157.4 16.8L59.4 30.2Z" fill="#000000" stroke="#000000" stroke-width=".4"/>
+<path d="M82.6 60L157.4 16.8L59.4 30.2Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L22 121.7L59.4 30.2Z" fill="#000000" stroke="#000000" stroke-width=".4"/>
+<path d="M82.6 60L22 121.7L59.4 30.2Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 199.9L96.9 164.9L22 121.7Z" fill="#474747" stroke="#474747" stroke-width=".4"/>
+<path d="M82.6 199.9L96.9 164.9L22 121.7Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 199.9L96.9 164.9L180.6 186.5Z" fill="#808080" stroke="#808080" stroke-width=".4"/>
+<path d="M82.6 199.9L96.9 164.9L180.6 186.5Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M157.4 16.8L218 95L180.6 100.1Z" fill="#474747" stroke="#474747" stroke-width=".4"/>
+<path d="M157.4 16.8L218 95L180.6 100.1Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M218 95L180.6 100.1L180.6 186.5Z" fill="#808080" stroke="#808080" stroke-width=".4"/>
+<path d="M218 95L180.6 100.1L180.6 186.5Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L157.4 16.8L180.6 100.1Z" fill="#000000" stroke="#000000" stroke-width=".4"/>
+<path d="M82.6 60L157.4 16.8L180.6 100.1Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L96.9 164.9L22 121.7Z" fill="#000000" stroke="#000000" stroke-width=".4"/>
+<path d="M82.6 60L96.9 164.9L22 121.7Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M96.9 164.9L180.6 100.1L180.6 186.5Z" fill="#474747" stroke="#474747" stroke-width=".4"/>
+<path d="M96.9 164.9L180.6 100.1L180.6 186.5Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M82.6 60L96.9 164.9L180.6 100.1Z" fill="#1f1f1f" stroke="#1f1f1f" stroke-width=".4"/>
+<path d="M82.6 60L96.9 164.9L180.6 100.1Z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M108.4 102.3L117.7 102.3L117.7 109.7L108.4 109.7L108.4 117.1L117.7 117.1" fill="none" stroke="#d9d9d9" stroke-width="2.2"/>
+<path d="M122.3 117.1L131.6 117.1L131.6 102.3L122.3 102.3L122.3 117.1" fill="none" stroke="#d9d9d9" stroke-width="2.2"/>
+</g></mask>
+<rect width="240" height="240" fill="var(--papel, #fff)" mask="url(#dado-silhueta)"/>
+<rect width="240" height="240" fill="var(--tinta, #000)" mask="url(#dado-tinta)"/>
+</svg>

@@ -1,0 +1,23 @@
+/* A ficha da criatura sobe e aparece; o fundo escurece e desfoca junto. */
+@media (prefers-reduced-motion: no-preference) {
+	.ficha-abre[open] {
+		animation: ficha-sobe 0.22s ease-out;
+	}
+
+	.ficha-abre[open]::backdrop {
+		animation: ficha-fundo 0.22s ease-out;
+	}
+}
+
+@keyframes ficha-sobe {
+	from {
+		opacity: 0;
+		transform: translateY(12px) scale(0.98);
+	}
+}
+
+@keyframes ficha-fundo {
+	from {
+		opacity: 0;
+	}
+}
