@@ -1,4 +1,4 @@
-# Ambiente local de testes (API + Postgres). Sobe junto com `bun expo start` em apps/mobile.
+# Ambiente local de testes (API + Postgres). Sobe com `bun dev` na raiz (ou `docker compose up -d --wait api`).
 services:
   # API do DnF (core/server.ts: Hono + Drizzle). Em dev roda o código do repo direto (sem build da imagem).
   api:
@@ -22,6 +22,7 @@ services:
       DND_API_ACCESS_SECRET: ${DND_API_ACCESS_SECRET:-}
       TTS_PROVIDERS: ${TTS_PROVIDERS:-}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
       PIPER_URL: ${PIPER_URL:-}
     volumes:
       - ./:/app

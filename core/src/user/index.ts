@@ -51,6 +51,8 @@ export namespace User {
   export const EmailLookup = z.object({
     exists: z.boolean(),
     firstName: z.string().nullable().optional(),
+    /** A conta não tem senha: só entra pelo Google. */
+    google: z.boolean().optional(),
   });
   export type EmailLookup = z.infer<typeof EmailLookup>;
 
@@ -67,6 +69,9 @@ export namespace User {
     });
 
   export const Login = z.object({ email: Email, password: z.string().min(1) });
+
+  /** ID token que o Google entregou ao app (ou ao DM-Control). Quem confere é o servidor. */
+  export const GoogleLogin = z.object({ idToken: z.string().min(20).max(8192) });
 
   /** O que o servidor devolve ao entrar: o token da sessão e o perfil (com o avatar como caminho da API). */
   export interface Granted {
@@ -96,6 +101,12 @@ export namespace User {
     Login,
     async (input) => start(await Http.client().request<Granted>('/auth/login', { method: 'POST', body: input })),
     { title: 'Login', description: 'Authenticate with email and password.' },
+  );
+
+  export const loginWithGoogle = fn(
+    GoogleLogin,
+    async (input) => start(await Http.client().request<Granted>('/auth/google', { method: 'POST', body: input })),
+    { title: 'Login with Google', description: 'Authenticate (or sign up) with a Google ID token.' },
   );
 
   /** Renova o token e o perfil. Quem decide o que fazer com um token recusado é o app (ver hook.session.ts). */

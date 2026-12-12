@@ -6,6 +6,8 @@ export const users = pgTable('users', {
   id: id(),
   email: text().notNull().unique(),
   passwordHash: text(),
+  /** `sub` da conta Google ligada (fixo para sempre, ao contrário do email). Null = sem Google. */
+  googleId: text().unique(),
   name: text().notNull().default(''),
   nickname: text().notNull().default(''),
   /** Nome do arquivo do avatar (o arquivo mora no storage). */

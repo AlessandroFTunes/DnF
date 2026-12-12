@@ -35,7 +35,7 @@ services:
       - "traefik.http.middlewares.dnf-api-rl.ratelimit.burst=200"
       - "traefik.http.middlewares.dnf-api-rl.ratelimit.sourcecriterion.requestheadername=CF-Connecting-IP"
       # Entrar, criar conta e "este e-mail tem conta?".
-      - "traefik.http.routers.dnf-api-auth.rule=Host(`dnf.developale.com`) && (Path(`/auth/login`) || Path(`/auth/signup`) || Path(`/auth/email-exists`))"
+      - "traefik.http.routers.dnf-api-auth.rule=Host(`dnf.developale.com`) && (Path(`/auth/login`) || Path(`/auth/signup`) || Path(`/auth/email-exists`) || Path(`/auth/google`))"
       - "traefik.http.routers.dnf-api-auth.priority=700"
       - "traefik.http.routers.dnf-api-auth.entrypoints=web"
       - "traefik.http.routers.dnf-api-auth.service=dnf-api"

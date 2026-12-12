@@ -45,15 +45,10 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "expo": "sh scripts/expo.sh",
-    "start": "bun expo start",
-    "dev": "sh scripts/dev.sh",
-    "android": "bun expo start --android",
-    "phone": "sh scripts/phone.sh",
-    "ios": "bun expo start --ios",
-    "web": "bun expo start --web",
-    "db:down": "docker compose -f ../../compose.yaml down",
-    "db:logs": "docker compose -f ../../compose.yaml logs -f api",
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "sounds": "bun --env-file=../../.env scripts/sounds.ts"

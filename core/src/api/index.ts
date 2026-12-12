@@ -17,7 +17,7 @@ export type AppEnv = { Variables: { user: { id: string } } };
 /**
  * A API do DnF (Hono): as rotas HTTP que o app e o DM-Control chamam. Fica toda no core, junto com as regras
  * e o banco (`Db`); o app só conhece a URL. Só o servidor importa este módulo (`core/server.ts`).
- * Abertas: `/health`, `/auth/{email-exists,signup,login,logout}` e `/files/avatars/*`. O resto exige login.
+ * Abertas: `/health`, `/auth/{email-exists,signup,login,google,logout}` e `/files/avatars/*`. O resto exige login.
  * Chame `Db.use(url)` antes de `Api.create`.
  */
 export namespace Api {

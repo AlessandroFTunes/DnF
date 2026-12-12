@@ -51,18 +51,20 @@ testado em `core/src/api`.
 | `core/src/db` + `core/src/<módulo>/<módulo>.sql.ts` | `Db`: junta as tabelas Drizzle e guarda a conexão única do processo (`Db.use(url?)` abre na primeira chamada e reaproveita nas outras; `Db.migrateUp()`, `Db.close()`). Cada tabela fica ao lado do módulo (`user/user.sql.ts`, `character/character.sql.ts`, `mesa/mesa.sql.ts` com `mesas` e `mesa_members`, `grid/grid.sql.ts`, `narration/narration.sql.ts`); colunas comuns em `db/columns.ts`. Tabela nova: crie o `<módulo>.sql.ts` e registre em `db/index.ts` (colunas em snake_case, ids em texto). Migrations geradas em `core/drizzle/` (`bun run db:generate` na pasta `core`; rodam sozinhas ao subir a API) |
 | `core/src/http` | `Http`: o cliente da API, sem Node (o app usa). `Http.init({ url, auth, cookie? })`, `Http.client().request(caminho, { método, query, body })`, `Http.ApiError` (`status`, `fields`; status 0 = sem rede), `Http.AuthStore` (guarda só o token no Keychain; o perfil fica em memória). `Http.scope(client, fn)`: no servidor do DM-Control cada requisição tem o login dela, e `Http.client()` devolve o dela |
 | `core/src/<módulo>/index.ts` | Os schemas (Zod) e as chamadas do app (`Character.create`, `Mesa.join`, `Mesa.watch`…). Cada função valida e chama a API; nada de regra aqui que dependa do banco. Regras puras usadas dos dois lados ficam aqui (`Character.merge`) |
-| `core/src/api` | `Api.create({ env })` (Hono). `auth.ts` (login por JWT), `users.ts` (cadastro, login, perfil, avatar), `characters.ts`, `mesas.ts` (inclui o SSE `/mesas/:id/events`), `grids.ts`, `nas.ts`, `srd.ts` (proxy da 5e-FastAPI, cache de 1 dia em memória), `tts.ts` (provedores de voz, falas na tabela `tts_cache`), `realtime.ts`, `page.ts`. Tudo exige login, menos `/health`, `/auth/{signup,login,logout,email-exists}` e `/files/avatars/*`. Quem não tem direito recebe 404 (igual a "não existe") |
+| `core/src/api` | `Api.create({ env })` (Hono). `auth.ts` (login por JWT), `users.ts` (cadastro, login, perfil, avatar), `characters.ts`, `mesas.ts` (inclui o SSE `/mesas/:id/events`), `grids.ts`, `nas.ts`, `srd.ts` (proxy da 5e-FastAPI, cache de 1 dia em memória), `tts.ts` (provedores de voz, falas na tabela `tts_cache`), `realtime.ts`, `page.ts`. Tudo exige login, menos `/health`, `/auth/{signup,login,google,logout,email-exists}` e `/files/avatars/*`. Quem não tem direito recebe 404 (igual a "não existe") |
 | `core/server.ts` | Entrada (`bun run api`). Variáveis: `DATABASE_URL` e `AUTH_SECRET` (32+ caracteres) obrigatórias; `FILES_DIR` (avatares), `NAS_DIR`, `CORS_ORIGINS`, `DND_API_*`, `ELEVENLABS_API_KEY`, `TTS_PROVIDERS`, `PIPER_URL` |
 | `core/tests/` | `api.test.ts` (todas as rotas e regras de acesso, com a 5e-FastAPI falsa) e `client.test.ts` (os módulos do core falando com a API de verdade). Precisam de `DATABASE_URL` (`docker compose up -d postgres`); sem ela são pulados |
 | `core/scripts/migrate-from-pocketbase.ts` | Migração única: copia users (com o hash bcrypt, que continua valendo no login), characters, mesas, mesa_members, grids e grid_scenes do `pb_data/data.db` para o Postgres, mantendo os ids, e os avatares do `pb_data/storage` para `FILES_DIR`. `--replace` apaga e copia de novo; sem ele, recusa se o Postgres já tem usuários |
 
 Login: `POST /auth/login` e `/auth/signup` devolvem `{ token, user }` (JWT de 30 dias; `User.refresh()` renova ao abrir o app).
+Login com Google: `POST /auth/google { idToken }` (`core/src/api/google.ts` confere o ID token; conta ligada por `users.google_id`;
+`GOOGLE_CLIENT_IDS` na API, `GOOGLE_CLIENT_ID`/`_SECRET` no DM-Control). Passo a passo e o que falta no app: `docs/login-com-google.md`.
 O token vai em `Authorization: Bearer` (app) ou, na web do mesmo domínio, num cookie httpOnly `dnf_session` que a API define
 (cabeçalho `X-DNF-Cookie: 1`; o cliente guarda só um token "de mentira" com o `exp`). O `EventSource` não manda cabeçalhos:
 ele usa um bilhete de 60 s (`POST /auth/ticket`, `?ticket=`). Senhas: bcrypt (`Bun.password`). O DM-Control guarda o token
 no cookie `dnf_auth` e o hook `hooks.server.ts` o põe no cliente da requisição (`API_URL` é a URL da API).
 
-Local: `docker compose up -d --wait api` (API em `http://localhost:3000`, Postgres em `:5432`). O app acha a API em
+Local: `bun dev` na raiz (`scripts/dev.sh`: Docker, DM-Control e Expo) ou só `docker compose up -d --wait api` (API em `http://localhost:3000`, Postgres em `:5432`). O app acha a API em
 `http://<IP do Metro>:3000` (`EXPO_PUBLIC_API_URL` troca). Produção: imagem `core/Dockerfile` (contexto = raiz do repo),
 modelo do compose do NAS em `core/deploy/compose.yaml`.
 
@@ -191,8 +193,8 @@ Depois:
 1. Ajuste as conversões em `catalog.ts` e, se preciso, as regras em `rules.ts` até o typecheck passar.
 2. Aumente `SRD_CACHE_VERSION` (com uma linha no comentário dizendo o motivo), senão o app lê o formato
    antigo do cache.
-3. Teste a criação de um personagem de ponta a ponta. Sem o token, rode a API localmente
-   (`DND_ORIGENS_CORS='*'` para o Expo Web) e aponte o app com `EXPO_PUBLIC_DND_API_URL`.
+3. Teste a criação de um personagem de ponta a ponta. Sem o token, suba a 5e-FastAPI local
+   (`docker compose --profile dnd up -d dnd-api`) e ponha `DND_API_URL=http://dnd-api:8000` no `.env` da raiz.
 
 **Pontos para revisar quando os dados chegarem:**
 - Os textos de dano de arma ("1d8 Cortante") e de CA de armadura ("11 + mod. Des (máx. 2)") são lidos por

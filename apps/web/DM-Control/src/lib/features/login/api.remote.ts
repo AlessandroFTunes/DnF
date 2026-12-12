@@ -34,7 +34,12 @@ export const lookupEmail = command('unchecked', async (email: string) => {
 
 	try {
 		const found = await User.lookupEmail.force({ email: parsed.data });
-		return { email: parsed.data, exists: found.exists, firstName: found.firstName ?? null } as const;
+		return {
+			email: parsed.data,
+			exists: found.exists,
+			firstName: found.firstName ?? null,
+			google: found.google ?? false
+		} as const;
 	} catch (failure) {
 		return { failure: reason(failure, 'Algo deu errado. Tente de novo.').text } as const;
 	}

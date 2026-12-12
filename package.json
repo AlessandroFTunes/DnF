@@ -10,7 +10,9 @@
   ],
   "scripts": {
     "expo": "cd apps/mobile && bun expo",
-    "dev": "cd apps/mobile && bun run dev",
+    "dev": "sh scripts/dev.sh",
+    "api:logs": "docker compose logs -f api",
+    "api:down": "docker compose down",
     "typecheck": "bun run --filter '*' typecheck",
     "fallow": "bunx fallow health --hotspots --top 3 && bunx fallow dead-code && bunx fallow dupes",
     "fallow:dead-code": "bunx fallow dead-code",

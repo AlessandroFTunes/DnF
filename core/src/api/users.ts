@@ -8,6 +8,7 @@ import { Nas } from '../storage';
 import { User } from '../user';
 import { endSession, issueTicket, issueToken, startSession } from './auth';
 import { HttpError, notFound } from './errors';
+import { verifyGoogleIdToken } from './google';
 import type { AppEnv, Env } from './index';
 
 type Row = typeof Db.tables.users.$inferSelect;
@@ -46,12 +47,45 @@ export function authRoutes(env: Env) {
     return c.json({ token, user: serializeUser(row) });
   };
 
-  /** Diz se já existe conta com o email e o primeiro nome dela. Nunca devolve o registro. */
+  /**
+   * Diz se já existe conta com o email, o primeiro nome dela e se ela só entra pelo Google (sem senha).
+   * Nunca devolve o registro.
+   */
   app.post('/email-exists', async (c) => {
     const { email } = z.object({ email: User.Email }).parse(await c.req.json());
-    const [row] = await db.select({ name: users.name }).from(users).where(eq(users.email, email)).limit(1);
+    const [row] = await db
+      .select({ name: users.name, passwordHash: users.passwordHash, googleId: users.googleId })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
     if (!row) return c.json({ exists: false });
-    return c.json({ exists: true, firstName: row.name.trim().split(/\s+/)[0] || null });
+    const googleOnly = !row.passwordHash && !!row.googleId;
+    return c.json({ exists: true, firstName: row.name.trim().split(/\s+/)[0] || null, google: googleOnly });
+  });
+
+  /**
+   * Entrar com Google: o cliente manda o ID token que recebeu do Google. A conta é achada pelo `sub` do Google;
+   * na primeira vez, pelo email (o Google garante que é da pessoa), e o `sub` fica ligado a ela. Sem conta, cria.
+   * Conta de email/senha que nunca teve o email confirmado perde a senha ao ser ligada: quem a criou pode não ser o
+   * dono do email (alguém cadastra o email de outra pessoa antes dela). Daí em diante ela entra pelo Google.
+   */
+  app.post('/google', async (c) => {
+    const { idToken } = User.GoogleLogin.parse(await c.req.json());
+    const google = await verifyGoogleIdToken(env, idToken);
+
+    const [linked] = await db.select().from(users).where(eq(users.googleId, google.sub)).limit(1);
+    if (linked) return grant(c, linked);
+
+    const [sameEmail] = await db.select().from(users).where(eq(users.email, google.email)).limit(1);
+    if (sameEmail) {
+      const link = { googleId: google.sub, verified: true, ...(sameEmail.verified ? {} : { passwordHash: null }) };
+      const [row] = await db.update(users).set(link).where(eq(users.id, sameEmail.id)).returning();
+      return grant(c, row!);
+    }
+
+    const name = google.name || google.email.split('@')[0]!.slice(0, 64);
+    const [row] = await db.insert(users).values({ name, email: google.email, googleId: google.sub, verified: true }).returning();
+    return grant(c, row!);
   });
 
   app.post('/signup', async (c) => {

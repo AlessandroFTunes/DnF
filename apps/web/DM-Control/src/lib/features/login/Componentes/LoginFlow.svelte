@@ -13,6 +13,13 @@
 	let step = $state<'email' | 'password' | 'signUp'>('email');
 	let firstName = $state<string | null>(null);
 	let error = $state<string>();
+	// O retorno do Google com falha volta para cá com ?erro=google; o erro digitado depois tem prioridade.
+	const shown = $derived(
+		error ??
+			(page.url.searchParams.get('erro') === 'google'
+				? 'Não foi possível entrar com o Google. Tente de novo.'
+				: undefined)
+	);
 	let busy = $state(false);
 
 	async function next() {
@@ -26,6 +33,10 @@
 				return;
 			}
 			typed = found.email;
+			if (found.exists && found.google) {
+				error = 'Essa conta entra com o Google. Use o botão "Continuar com Google".';
+				return;
+			}
 			firstName = found.exists ? found.firstName : null;
 			step = found.exists ? 'password' : 'signUp';
 		} catch {
@@ -47,7 +58,7 @@
 			<LoginEmailStep
 				{email}
 				onchange={(value) => (typed = value)}
-				{error}
+				error={shown}
 				{busy}
 				onsubmit={next}
 			/>

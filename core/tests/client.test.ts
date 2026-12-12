@@ -74,7 +74,7 @@ describe.skipIf(!url)('Http + módulos do core', () => {
     await new Promise((resolve) => setTimeout(resolve, 1100)); // `iat` em segundos: garante um token diferente
     await User.refresh();
     expect(Http.client().auth.token).not.toBe(before);
-    expect(await User.lookupEmail.force({ email: `ana-${run}@client.local` })).toEqual({ exists: true, firstName: 'Pessoa' });
+    expect(await User.lookupEmail.force({ email: `ana-${run}@client.local` })).toEqual({ exists: true, firstName: 'Pessoa', google: false });
   });
 
   test('perfil: preferências se mesclam e a sessão mostra o perfil novo; avatar vira endereço completo', async () => {

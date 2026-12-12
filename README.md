@@ -41,7 +41,7 @@ const srd = createSrdCatalog(client); // consultas do app: srd.classes('2024'), 
 
 A API fica atrás do Cloudflare Access. O token não vai no app: ele chama `/srd/*` na API do DnF
 (`core/src/api/srd.ts`), que exige login e repassa com `DND_API_ACCESS_ID`/`DND_API_ACCESS_SECRET` (variáveis
-do servidor). `EXPO_PUBLIC_DND_API_URL` aponta o app direto para outra instância, ex.: `http://localhost:8000`.
+do servidor). `DND_API_URL` troca a instância que a API usa (ex.: a 5e-FastAPI local do perfil `dnd` do `compose.yaml`).
 
 Ao subir de nível, a celebração narra o que o personagem ganhou ("Novo nível alcançado: você adquiriu…") com a
 ElevenLabs. O app chama `/tts?text=…` na API (`core/src/api/tts.ts`), que exige login e gera o mp3 com
@@ -63,10 +63,12 @@ Para atualizar o spec e os tipos (com o token no ambiente: `CF_ACCESS_CLIENT_ID`
 
 ```sh
 bun install
-cd apps/mobile && bun expo start   # sobe o Postgres e a API (Docker) e depois o Metro
-bun run db:logs                    # logs da API (em apps/mobile)
-bun run db:down                    # derruba a API e o Postgres
+bun dev            # sobe o Postgres e a API (Docker), o DM-Control e o Expo (`bun dev --web` abre o Expo Web)
+bun run api:logs   # logs da API
+bun run api:down   # derruba a API e o Postgres
 ```
 
-API local: http://localhost:3000 (`/health`). Testes do core com banco: `docker compose up -d postgres` e
+API local: http://localhost:3000 (`/health`); o app no celular a acha pelo IP do Metro. As regras (`/srd`) pedem o token do
+Cloudflare Access no `.env` da raiz (`DND_API_ACCESS_ID`/`_SECRET`) ou a 5e-FastAPI local (`DND_API_URL=http://dnd-api:8000`
+e `docker compose --profile dnd up -d dnd-api`). Testes do core com banco: `docker compose up -d postgres` e
 `DATABASE_URL=postgres://dnf:dnf@localhost:5432/dnf bun test` na pasta `core`.

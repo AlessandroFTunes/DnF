@@ -8,6 +8,13 @@
       "when": 1794681861660,
       "tag": "0000_abnormal_kinsey_walden",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795734378056,
+      "tag": "0001_magical_celestials",
+      "breakpoints": true
     }
   ]
 }

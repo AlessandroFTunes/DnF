@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { like } from 'drizzle-orm';
+import { sign } from 'hono/jwt';
 import { Api } from '../src/api';
 import { Db } from '../src/db';
 
@@ -16,6 +17,8 @@ describe.skipIf(!url)('Api', () => {
   let nasDir: string;
   let filesDir: string;
   let fakeSrd: ReturnType<typeof Bun.serve>;
+  let fakeGoogle: ReturnType<typeof Bun.serve>;
+  let googleKey: JsonWebKey & { kid: string; alg: string };
   let srdCalls = 0;
   let app: ReturnType<typeof Api.create>;
 
@@ -54,8 +57,24 @@ describe.skipIf(!url)('Api', () => {
         return Response.json({ path: new URL(req.url).pathname + new URL(req.url).search });
       },
     });
+    // Chaves falsas do Google: a API confere a assinatura com o JWKS servido aqui.
+    const pair = await crypto.subtle.generateKey(
+      { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      true,
+      ['sign', 'verify'],
+    );
+    const publicJwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k1', alg: 'RS256', use: 'sig' };
+    googleKey = { ...(await crypto.subtle.exportKey('jwk', pair.privateKey)), kid: 'k1', alg: 'RS256' };
+    fakeGoogle = Bun.serve({ port: 0, fetch: () => Response.json({ keys: [publicJwk] }) });
     app = Api.create({
-      env: { AUTH_SECRET: 'x'.repeat(40), FILES_DIR: filesDir, DND_API_URL: `http://localhost:${fakeSrd.port}`, CORS_ORIGINS: '*' },
+      env: {
+        AUTH_SECRET: 'x'.repeat(40),
+        FILES_DIR: filesDir,
+        DND_API_URL: `http://localhost:${fakeSrd.port}`,
+        CORS_ORIGINS: '*',
+        GOOGLE_CLIENT_IDS: 'web-client, android-client',
+        GOOGLE_JWKS_URL: `http://localhost:${fakeGoogle.port}`,
+      },
     });
 
     for (const [who, name] of [['gm', 'Mestre Silva'], ['member', 'Bia Jogadora'], ['stranger', 'Zé Estranho']] as const) {
@@ -70,6 +89,7 @@ describe.skipIf(!url)('Api', () => {
     await db.delete(users).where(like(users.email, `%-${run}@test.local`)); // cascata leva o resto
     await db.delete(ttsCache);
     fakeSrd?.stop(true);
+    fakeGoogle?.stop(true);
     await rm(nasDir, { recursive: true, force: true });
     await rm(filesDir, { recursive: true, force: true });
     await Db.close();
@@ -107,7 +127,7 @@ describe.skipIf(!url)('Api', () => {
       const refreshed = await call('/auth/refresh', { as: 'gm', method: 'POST' });
       expect(refreshed.json.user.id).toBe(ids.gm);
 
-      expect((await call('/auth/email-exists', { method: 'POST', body: { email: email('gm') } })).json).toEqual({ exists: true, firstName: 'Mestre' });
+      expect((await call('/auth/email-exists', { method: 'POST', body: { email: email('gm') } })).json).toEqual({ exists: true, firstName: 'Mestre', google: false });
       expect((await call('/auth/email-exists', { method: 'POST', body: { email: email('nao-existe') } })).json).toEqual({ exists: false });
     });
 
@@ -141,6 +161,47 @@ describe.skipIf(!url)('Api', () => {
       const viaCookie = await call('/users/' + ids.member, { headers: { Cookie: `dnf_session=${real}` } });
       expect(viaCookie.status).toBe(200);
       expect((await call('/auth/logout', { method: 'POST' })).res.headers.get('set-cookie')).toContain('dnf_session=;');
+    });
+  });
+
+  describe('login com Google', () => {
+    const idToken = (claims: Record<string, unknown>) => {
+      const now = Math.floor(Date.now() / 1000);
+      return sign(
+        { iss: 'https://accounts.google.com', aud: 'web-client', sub: 'g-' + run, email: email('google'), email_verified: true, name: 'Gui Google', iat: now, exp: now + 600, ...claims },
+        googleKey as never,
+      );
+    };
+    const google = async (claims: Record<string, unknown> = {}) =>
+      call('/auth/google', { method: 'POST', body: { idToken: await idToken(claims) } });
+
+    test('cria a conta na primeira vez e entra na mesma conta depois, mesmo com outro email', async () => {
+      const first = await google();
+      expect(first.status).toBe(200);
+      expect(first.json.user).toMatchObject({ email: email('google'), name: 'Gui Google', verified: true });
+      const again = await google({ aud: 'android-client', email: email('google-novo') });
+      expect(again.json.user.id).toBe(first.json.user.id);
+      expect((await call('/users/' + first.json.user.id, { headers: { Authorization: `Bearer ${again.json.token}` } })).status).toBe(200);
+      expect((await call('/auth/email-exists', { method: 'POST', body: { email: email('google') } })).json).toMatchObject({ exists: true, google: true });
+    });
+
+    test('liga a conta de senha com o mesmo email e tira a senha que nunca foi confirmada', async () => {
+      const password = { email: email('ligar'), password: 'senha-forte-1' };
+      await call('/auth/signup', { method: 'POST', body: { name: 'Lia', ...password, passwordConfirm: password.password } });
+      expect((await call('/auth/login', { method: 'POST', body: password })).status).toBe(200);
+      const linked = await google({ sub: 'g2-' + run, email: email('ligar') });
+      expect(linked.json.user).toMatchObject({ email: email('ligar'), name: 'Lia', verified: true });
+      expect((await call('/auth/login', { method: 'POST', body: password })).status).toBe(400);
+    });
+
+    test('recusa token de outro app, de outro emissor, vencido, sem email confirmado ou falsificado', async () => {
+      expect((await google({ aud: 'outro-app' })).status).toBe(401);
+      expect((await google({ iss: 'https://evil.example' })).status).toBe(401);
+      expect((await google({ exp: Math.floor(Date.now() / 1000) - 10 })).status).toBe(401);
+      expect((await google({ sub: 'g3-' + run, email: email('sem-confirmar'), email_verified: false })).status).toBe(403);
+      const [head, , sig] = (await idToken({})).split('.');
+      const forged = `${head}.${Buffer.from(JSON.stringify({ sub: 'x', aud: 'web-client' })).toString('base64url')}.${sig}`;
+      expect((await call('/auth/google', { method: 'POST', body: { idToken: forged } })).status).toBe(401);
     });
   });
 
